@@ -1,0 +1,23 @@
+<div x-data="{ 
+    cnpj: '',
+    formatarCNPJ() {
+        let val = this.cnpj.replace(/\D/g, ''); // Remove tudo que não é número
+        if (val.length > 14) val = val.slice(0, 14); // Limita a 14 dígitos
+        
+        // Aplica a máscara progressivamente
+        this.cnpj = val.replace(/^(\d{2})(\d)/, '$1.$2')
+                       .replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+                       .replace(/\.(\d{3})(\d)/, '.$1/$2')
+                       .replace(/(\d{4})(\d)/, '$1-$2');
+    }
+}">
+    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">CNPJ do Cliente</label>
+    <input 
+        type="text" 
+        name="cnpj" 
+        x-model="cnpj" 
+        @input="formatarCNPJ()" 
+        placeholder="00.000.000/0000-00"
+        class="w-full px-4 py-3 bg-slate-950/80 border border-slate-800 rounded-xl text-slate-100 placeholder-slate-600 focus:outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-colors duration-200 text-sm"
+    >
+</div>

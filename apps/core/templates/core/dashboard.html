@@ -30,19 +30,19 @@
 
             <!-- Navigation Links -->
             <nav class="space-y-1">
-                <a href="#" class="flex items-center px-4 py-3 bg-slate-800/50 text-white rounded-xl text-sm font-medium border border-slate-700/50">
+                <a href="{% url 'dashboard' %}" class="flex items-center px-4 py-3 bg-slate-800/50 text-white rounded-xl text-sm font-medium border border-slate-700/50">
                     <span class="mr-3">📊</span> Painel Geral
                 </a>
-                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                <a href="/admin/obras/projeto/" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
                     <span class="mr-3">🏗️</span> Obras
                 </a>
-                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                <a href="/admin/rh/colaborador/" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
                     <span class="mr-3">👥</span> Recursos Humanos
                 </a>
-                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                <a href="/admin/suprimentos/" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
                     <span class="mr-3">📦</span> Suprimentos
                 </a>
-                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                <a href="/admin/financeiro/" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
                     <span class="mr-3">💰</span> Financeiro
                 </a>
             </nav>
@@ -97,17 +97,17 @@
         <!-- Grid of modules -->
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <!-- Obras -->
-            <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30">
+            <a href="/admin/obras/projeto/add/" class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30 group">
                 <div>
                     <div class="text-3xl mb-4">🏗️</div>
-                    <h4 class="font-bold text-slate-100">Obras</h4>
+                    <h4 class="font-bold text-slate-100 group-hover:text-indigo-400 transition-colors">Obras</h4>
                     <p class="text-xs text-slate-400 mt-2">Mapeamento de projetos, contratos e controle diário de andamento (RDO).</p>
                 </div>
                 <div class="mt-6 flex justify-between items-center">
-                    <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Acessar Módulo</span>
-                    <span class="text-xs text-indigo-400">➔</span>
+                    <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Criar Novo Projeto</span>
+                    <span class="text-xs text-indigo-400 group-hover:translate-x-1 transition-transform">➔</span>
                 </div>
-            </div>
+            </a>
 
             <!-- RH -->
             <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30">

@@ -1,0 +1,74 @@
+{% extends "base.html" %}
+
+{% block title %}Registrar Diárias - {{ employee.name }}{% endblock %}
+
+{% block content %}
+<!-- Adicionar Flatpickr CSS para calendário múltiplo -->
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://npmcdn.com/flatpickr/dist/l10n/pt.js"></script>
+
+<div class="mb-6">
+    <a href="{{ url_for('employees.detail', id=employee.id) }}" class="text-blue-600 hover:underline text-sm font-medium flex items-center">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Voltar para Detalhe
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden max-w-2xl mb-8">
+    <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-bold text-gray-800">Registrar Diárias: {{ employee.name }}</h2>
+        <p class="text-sm text-gray-500 mt-1">Valor da Diária Base: R$ {{ employee.daily_rate | currency }}</p>
+    </div>
+    
+    <form method="POST" class="p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+                <label for="work_dates" class="block text-sm font-medium text-gray-700">Datas Trabalhadas *</label>
+                <input type="text" id="work_dates" name="work_dates" required placeholder="Selecione um ou mais dias..." class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm bg-white">
+                <p class="text-xs text-gray-500 mt-1">Clique nas datas no calendário para selecionar vários dias. O sistema criará um lançamento para cada data.</p>
+            </div>
+
+            <div>
+                <label for="day_type" class="block text-sm font-medium text-gray-700">Tipo de Diária *</label>
+                <select id="day_type" name="day_type" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="full">Dia Inteiro (R$ {{ employee.daily_rate | currency }})</option>
+                    <option value="half">Meio Dia (R$ {{ (employee.daily_rate / 2) | currency }})</option>
+                </select>
+            </div>
+
+            <div>
+                <label for="project_id" class="block text-sm font-medium text-gray-700">Obra *</label>
+                <select id="project_id" name="project_id" required class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="" disabled selected>Selecione uma obra</option>
+                    {% for p in projects %}
+                        <option value="{{ p.id }}">{{ p.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="notes" class="block text-sm font-medium text-gray-700">Observação (Opcional - aplicada a todos os dias)</label>
+                <textarea id="notes" name="notes" rows="2" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <a href="{{ url_for('employees.detail', id=employee.id) }}" class="bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-md shadow-sm hover:bg-gray-50 font-medium mr-3">Cancelar</a>
+            <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md shadow-sm hover:bg-blue-700 font-medium">Salvar Diárias</button>
+        </div>
+    </form>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function() {
+        flatpickr("#work_dates", {
+            mode: "multiple",
+            dateFormat: "Y-m-d",
+            maxDate: "today",
+            locale: "pt",
+            defaultDate: [new Date()]
+        });
+    });
+</script>
+{% endblock %}

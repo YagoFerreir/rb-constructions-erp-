@@ -1,0 +1,99 @@
+{% extends "base.html" %}
+
+{% block title %}Extrato Financeiro{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Extrato Financeiro</h1>
+</div>
+
+<!-- Filtros -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 p-4 mb-6">
+    <form method="GET" class="flex flex-wrap gap-4 items-end">
+        <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Tipo</label>
+            <select name="type" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                <option value="">Todos</option>
+                <option value="income" {% if request_args.get('type') == 'income' %}selected{% endif %}>Receitas</option>
+                <option value="expense" {% if request_args.get('type') == 'expense' %}selected{% endif %}>Despesas</option>
+            </select>
+        </div>
+        
+        <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Categoria</label>
+            <select name="category_id" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                <option value="">Todas</option>
+                {% for c in categories %}
+                <option value="{{ c.id }}" {% if request_args.get('category_id')|string == c.id|string %}selected{% endif %}>{{ c.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Obra</label>
+            <select name="project_id" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                <option value="">Todas</option>
+                {% for p in projects %}
+                <option value="{{ p.id }}" {% if request_args.get('project_id')|string == p.id|string %}selected{% endif %}>{{ p.name }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Data Inicial</label>
+            <input type="date" name="start_date" value="{{ request_args.get('start_date', '') }}" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+        </div>
+
+        <div>
+            <label class="block text-xs font-medium text-gray-700 mb-1">Data Final</label>
+            <input type="date" name="end_date" value="{{ request_args.get('end_date', '') }}" class="block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+        </div>
+
+        <div class="flex space-x-2">
+            <button type="submit" class="bg-blue-600 hover:bg-blue-700 text-white font-medium py-2 px-4 rounded-md shadow-sm text-sm">Filtrar</button>
+            <a href="{{ url_for('finance.statement') }}" class="bg-gray-100 hover:bg-gray-200 text-gray-700 font-medium py-2 px-4 rounded-md shadow-sm text-sm border border-gray-300">Limpar</a>
+        </div>
+    </form>
+</div>
+
+<!-- Tabela de Extrato -->
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse text-sm">
+            <thead>
+                <tr class="bg-gray-50 border-b border-gray-200 text-xs uppercase text-gray-500">
+                    <th class="px-6 py-3 font-medium">Data</th>
+                    <th class="px-6 py-3 font-medium">Descrição</th>
+                    <th class="px-6 py-3 font-medium">Categoria</th>
+                    <th class="px-6 py-3 font-medium">Obra Vinculada</th>
+                    <th class="px-6 py-3 font-medium">Forma Pagto</th>
+                    <th class="px-6 py-3 font-medium text-right">Valor</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+                {% for t in transactions %}
+                <tr class="hover:bg-gray-50">
+                    <td class="px-6 py-4 text-gray-900">{{ t.transaction_date.strftime('%d/%m/%Y') }}</td>
+                    <td class="px-6 py-4 font-medium text-gray-800">{{ t.description or '-' }}</td>
+                    <td class="px-6 py-4 text-gray-600">
+                        {% if t.type == 'income' %}
+                        <span class="inline-flex w-2 h-2 rounded-full bg-green-500 mr-1"></span>
+                        {% else %}
+                        <span class="inline-flex w-2 h-2 rounded-full bg-red-500 mr-1"></span>
+                        {% endif %}
+                        {{ t.category.name if t.category else 'Sem Categoria' }}
+                    </td>
+                    <td class="px-6 py-4 text-gray-600">{{ t.project.name if t.project else '-' }}</td>
+                    <td class="px-6 py-4 text-gray-600 capitalize">{{ t.payment_method }}</td>
+                    <td class="px-6 py-4 text-right font-bold {% if t.type == 'income' %}text-green-600{% else %}text-red-600{% endif %}">
+                        {% if t.type == 'income' %}+{% else %}-{% endif %} R$ {{ t.amount | currency }}
+                    </td>
+                </tr>
+                {% else %}
+                <tr><td colspan="6" class="px-6 py-8 text-center text-gray-500">Nenhum lançamento encontrado para estes filtros.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

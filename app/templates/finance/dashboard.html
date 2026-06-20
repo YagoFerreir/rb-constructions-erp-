@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}Painel Financeiro{% endblock %}
+
+{% block content %}
+<div class="mb-6 flex justify-between items-center">
+    <h1 class="text-2xl font-bold text-gray-800">Painel Financeiro</h1>
+    <div class="space-x-2">
+        <a href="{{ url_for('finance.new_transaction', type='income') }}" class="bg-green-600 hover:bg-green-700 text-white font-medium py-2 px-4 rounded-md shadow-sm transition duration-150 ease-in-out">
+            + Nova Receita
+        </a>
+        <a href="{{ url_for('finance.new_transaction', type='expense') }}" class="bg-red-600 hover:bg-red-700 text-white font-medium py-2 px-4 rounded-md shadow-sm transition duration-150 ease-in-out">
+            + Nova Despesa
+        </a>
+    </div>
+</div>
+
+<!-- Resumo do Mês e Saldo Geral -->
+<div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <p class="text-sm font-medium text-gray-500 mb-1">Saldo em Caixa (Geral)</p>
+        <p class="text-3xl font-bold {% if balance >= 0 %}text-green-600{% else %}text-red-600{% endif %}">R$ {{ balance | currency }}</p>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <p class="text-sm font-medium text-gray-500 mb-1">Receitas do Mês</p>
+        <p class="text-3xl font-bold text-green-600">R$ {{ month_income | currency }}</p>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <p class="text-sm font-medium text-gray-500 mb-1">Despesas do Mês</p>
+        <p class="text-3xl font-bold text-red-600">R$ {{ month_expense | currency }}</p>
+    </div>
+    
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 p-6">
+        <p class="text-sm font-medium text-gray-500 mb-1">Balanço do Mês</p>
+        <p class="text-3xl font-bold {% if month_balance >= 0 %}text-blue-600{% else %}text-orange-600{% endif %}">R$ {{ month_balance | currency }}</p>
+    </div>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-8">
+    <!-- Maiores Despesas -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden lg:col-span-1">
+        <div class="p-4 border-b border-gray-200 bg-gray-50">
+            <h3 class="text-lg font-bold text-gray-800">Top 5 Despesas (Mês)</h3>
+        </div>
+        <div class="p-4">
+            <ul class="space-y-4">
+                {% for expense in top_expenses %}
+                <li class="flex justify-between items-center">
+                    <span class="text-gray-700">{{ expense.name }}</span>
+                    <span class="font-semibold text-red-600">R$ {{ expense.total | currency }}</span>
+                </li>
+                {% else %}
+                <p class="text-sm text-gray-500 text-center py-4">Nenhuma despesa no mês atual.</p>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    
+    <!-- Últimos Lançamentos -->
+    <div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden lg:col-span-2">
+        <div class="p-4 border-b border-gray-200 bg-gray-50 flex justify-between items-center">
+            <h3 class="text-lg font-bold text-gray-800">Últimos Lançamentos</h3>
+            <a href="{{ url_for('finance.statement') }}" class="text-sm text-blue-600 hover:underline">Ver extrato completo</a>
+        </div>
+        <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead>
+                    <tr class="border-b border-gray-200 text-xs uppercase text-gray-500">
+                        <th class="px-4 py-3 font-medium">Data</th>
+                        <th class="px-4 py-3 font-medium">Descrição</th>
+                        <th class="px-4 py-3 font-medium">Categoria / Obra</th>
+                        <th class="px-4 py-3 font-medium text-right">Valor</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-gray-200">
+                    {% for t in recent_transactions %}
+                    <tr class="hover:bg-gray-50">
+                        <td class="px-4 py-3 text-gray-900">{{ t.transaction_date.strftime('%d/%m/%Y') }}</td>
+                        <td class="px-4 py-3">
+                            <span class="font-medium text-gray-800">{{ t.description or 'Sem descrição' }}</span>
+                            <span class="block text-xs text-gray-500 capitalize">{{ t.payment_method }}</span>
+                        </td>
+                        <td class="px-4 py-3">
+                            <span class="block text-gray-700">{{ t.category.name if t.category else '-' }}</span>
+                            <span class="block text-xs text-indigo-500">{{ t.project.name if t.project else '' }}</span>
+                        </td>
+                        <td class="px-4 py-3 text-right font-bold {% if t.type == 'income' %}text-green-600{% else %}text-red-600{% endif %}">
+                            {% if t.type == 'income' %}+{% else %}-{% endif %} R$ {{ t.amount | currency }}
+                        </td>
+                    </tr>
+                    {% else %}
+                    <tr><td colspan="4" class="px-4 py-8 text-center text-gray-500">Nenhum lançamento encontrado.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

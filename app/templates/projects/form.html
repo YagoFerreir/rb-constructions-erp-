@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+
+{% block title %}{{ 'Editar Obra' if project else 'Nova Obra' }}{% endblock %}
+
+{% block content %}
+<div class="mb-6">
+    <a href="{{ url_for('projects.index') }}" class="text-blue-600 hover:underline text-sm font-medium flex items-center">
+        <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+        Voltar para Obras
+    </a>
+</div>
+
+<div class="bg-white rounded-lg shadow-sm border border-gray-200 overflow-hidden max-w-3xl mb-8">
+    <div class="p-6 border-b border-gray-200">
+        <h2 class="text-xl font-bold text-gray-800">{{ 'Editar Obra' if project else 'Cadastrar Nova Obra' }}</h2>
+    </div>
+    
+    <form method="POST" class="p-6 space-y-6">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div class="md:col-span-2">
+                <label for="name" class="block text-sm font-medium text-gray-700">Nome da Obra *</label>
+                <input type="text" id="name" name="name" required value="{{ project.name if project else '' }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+            
+            <div class="md:col-span-2">
+                <label for="address" class="block text-sm font-medium text-gray-700">Endereço</label>
+                <input type="text" id="address" name="address" value="{{ project.address if project else '' }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="client_name" class="block text-sm font-medium text-gray-700">Nome do Cliente</label>
+                <input type="text" id="client_name" name="client_name" value="{{ project.client_name if project else '' }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="client_phone" class="block text-sm font-medium text-gray-700">Telefone do Cliente</label>
+                <input type="text" id="client_phone" name="client_phone" value="{{ project.client_phone if project else '' }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+            </div>
+
+            <div>
+                <label for="status" class="block text-sm font-medium text-gray-700">Status</label>
+                <select id="status" name="status" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    <option value="active" {% if project and project.status == 'active' %}selected{% endif %}>Em andamento</option>
+                    <option value="paused" {% if project and project.status == 'paused' %}selected{% endif %}>Pausada</option>
+                    <option value="finished" {% if project and project.status == 'finished' %}selected{% endif %}>Finalizada</option>
+                </select>
+            </div>
+
+            <div class="md:col-span-2 bg-gray-50 p-4 rounded-md border border-gray-200" x-data="{ gerarPlano: false, parcelas: 1 }">
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label for="contract_value" class="block text-sm font-medium text-gray-700">Valor do Contrato (R$)</label>
+                        <input type="number" step="0.01" id="contract_value" name="contract_value" value="{{ project.contract_value if project and project.contract_value else '' }}" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm font-bold text-gray-900">
+                    </div>
+                    <div class="flex items-center pt-6">
+                        <input id="generate_plan" name="generate_plan" type="checkbox" x-model="gerarPlano" class="h-4 w-4 text-blue-600 focus:ring-blue-500 border-gray-300 rounded">
+                        <label for="generate_plan" class="ml-2 block text-sm font-medium text-gray-900">
+                            Gerar Plano de Recebimento (Contas a Receber)?
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Campos condicionais do plano de recebimento -->
+                <div x-show="gerarPlano" x-transition class="mt-4 grid grid-cols-1 md:grid-cols-3 gap-4 border-t border-gray-200 pt-4">
+                    <div>
+                        <label for="installments_count" class="block text-sm font-medium text-gray-700">Nº de Parcelas *</label>
+                        <input type="number" min="1" max="100" id="installments_count" name="installments_count" x-model="parcelas" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="first_due_date" class="block text-sm font-medium text-gray-700">Vencimento da 1ª Parcela *</label>
+                        <input type="date" id="first_due_date" name="first_due_date" :required="gerarPlano" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <div>
+                        <label for="interval_days" class="block text-sm font-medium text-gray-700">Intervalo (dias)</label>
+                        <input type="number" min="1" max="365" id="interval_days" name="interval_days" value="30" :required="gerarPlano" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">
+                    </div>
+                    <div class="md:col-span-3 text-xs text-gray-500">
+                        O sistema vai dividir o valor do contrato em <span x-text="parcelas" class="font-bold"></span> parcela(s) igual(is) e lançar na aba de Contas a Receber da obra.
+                    </div>
+                </div>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="initial_services" class="block text-sm font-medium text-gray-700">Serviços da Obra (Opcional)</label>
+                <div class="mt-1 text-xs text-gray-500 mb-2">Digite os serviços iniciais que serão prestados nesta obra (um por linha). Você também poderá adicionar mais depois.</div>
+                <textarea id="initial_services" name="initial_services" rows="3" placeholder="Ex:&#10;Fundação&#10;Alvenaria&#10;Pintura" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm"></textarea>
+            </div>
+
+            <div class="md:col-span-2">
+                <label for="notes" class="block text-sm font-medium text-gray-700">Observações</label>
+                <textarea id="notes" name="notes" rows="3" class="mt-1 block w-full px-3 py-2 border border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 sm:text-sm">{{ project.notes if project else '' }}</textarea>
+            </div>
+        </div>
+
+        <div class="flex justify-end pt-4">
+            <a href="{{ url_for('projects.index') }}" class="bg-white border border-gray-300 text-gray-700 py-2 px-4 rounded-md shadow-sm hover:bg-gray-50 font-medium mr-3">Cancelar</a>
+            <button type="submit" class="bg-blue-600 text-white py-2 px-4 rounded-md shadow-sm hover:bg-blue-700 font-medium">Salvar</button>
+        </div>
+    </form>
+</div>
+{% endblock %}

@@ -1,0 +1,158 @@
+{% extends 'core/base.html' %}
+
+{% block title %}Painel Principal | RB Gestão{% endblock %}
+
+{% block content %}
+<div class="min-h-full flex flex-col md:flex-row">
+    
+    <!-- Sidebar Navigation (Glassmorphic) -->
+    <aside class="w-full md:w-64 bg-slate-900/80 border-b md:border-b-0 md:border-r border-slate-800 flex flex-col justify-between p-6">
+        <div>
+            <!-- Header Logo -->
+            <div class="mb-8">
+                <span class="text-2xl font-black tracking-wider text-white">RB <span class="bg-gradient-to-r from-indigo-400 to-teal-300 bg-clip-text text-transparent">Gestão</span></span>
+                <div class="text-[10px] text-slate-500 uppercase tracking-widest mt-1">Painel Administrativo</div>
+            </div>
+
+            <!-- Profile Overview -->
+            <div class="mb-8 p-4 rounded-xl bg-slate-950/50 border border-slate-800/80">
+                <div class="text-xs font-semibold text-slate-400">Usuário Logado</div>
+                <div class="font-bold text-sm text-slate-100 mt-1 truncate">{{ user.nome_completo }}</div>
+                
+                <!-- Role Badge -->
+                <span class="inline-flex items-center mt-2 px-2.5 py-0.5 rounded-full text-xs font-medium 
+                    {% if is_owner %}bg-amber-400/10 text-amber-300 border border-amber-400/25
+                    {% elif is_admin %}bg-indigo-400/10 text-indigo-300 border border-indigo-400/25
+                    {% else %}bg-teal-400/10 text-teal-300 border border-teal-400/25{% endif %}">
+                    {{ role_display }}
+                </span>
+            </div>
+
+            <!-- Navigation Links -->
+            <nav class="space-y-1">
+                <a href="#" class="flex items-center px-4 py-3 bg-slate-800/50 text-white rounded-xl text-sm font-medium border border-slate-700/50">
+                    <span class="mr-3">📊</span> Painel Geral
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                    <span class="mr-3">🏗️</span> Obras
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                    <span class="mr-3">👥</span> Recursos Humanos
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                    <span class="mr-3">📦</span> Suprimentos
+                </a>
+                <a href="#" class="flex items-center px-4 py-3 text-slate-400 hover:text-white hover:bg-slate-800/30 rounded-xl text-sm font-medium transition-all">
+                    <span class="mr-3">💰</span> Financeiro
+                </a>
+            </nav>
+        </div>
+
+        <!-- Logout Action Section -->
+        <div class="pt-6 border-t border-slate-800">
+            <form action="{% url 'logout' %}" method="post">
+                {% csrf_token %}
+                <button type="submit"
+                    class="w-full flex items-center justify-center px-4 py-2.5 border border-slate-800 hover:border-rose-500/30 bg-slate-950/50 hover:bg-rose-500/10 text-slate-400 hover:text-rose-300 rounded-xl text-sm font-medium transition-all duration-200">
+                    <span class="mr-2">🚪</span> Sair da Conta
+                </button>
+            </form>
+        </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 p-8 bg-slate-950">
+        <!-- Top bar -->
+        <div class="flex flex-col md:flex-row md:items-center md:justify-between pb-6 border-b border-slate-800/80 mb-8">
+            <div>
+                <h2 class="text-2xl font-bold text-slate-100">Bem-vindo, {{ user.nome_completo }}!</h2>
+                <p class="text-sm text-slate-400 mt-1">Este é o ponto de partida do seu controle de obras.</p>
+            </div>
+            
+            <div class="mt-4 md:mt-0 flex gap-3">
+                {% if is_owner or is_admin %}
+                <a href="/admin/" target="_blank"
+                    class="px-4 py-2 bg-slate-850 hover:bg-slate-800 text-slate-200 border border-slate-700/80 rounded-xl text-sm font-semibold transition-all">
+                    Painel Django Admin
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Role Banner / Security Message -->
+        <div class="p-4 mb-8 rounded-2xl bg-indigo-500/5 border border-indigo-500/25 flex items-start gap-4">
+            <span class="text-2xl">🔒</span>
+            <div>
+                <h3 class="font-semibold text-indigo-300 text-sm">Escopo de Permissão Ativo: {{ role_display }}</h3>
+                {% if is_owner %}
+                    <p class="text-xs text-slate-400 mt-1">Você tem privilégios de <strong>Owner (Dono)</strong>. Acesso ilimitado concedido para auditoria financeira, suprimentos, RDOs e configurações.</p>
+                {% elif is_admin %}
+                    <p class="text-xs text-slate-400 mt-1">Você tem privilégios de <strong>Administrador / Engenheiro</strong>. Acesso total concedido para planejamento, lançamento de diárias e relatórios operacionais.</p>
+                {% else %}
+                    <p class="text-xs text-slate-400 mt-1">Você está logado com perfil <strong>Operacional</strong>. Suas permissões estão restritas ao apontamento de ponto em campo e registros de RDO.</p>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Grid of modules -->
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <!-- Obras -->
+            <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30">
+                <div>
+                    <div class="text-3xl mb-4">🏗️</div>
+                    <h4 class="font-bold text-slate-100">Obras</h4>
+                    <p class="text-xs text-slate-400 mt-2">Mapeamento de projetos, contratos e controle diário de andamento (RDO).</p>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Acessar Módulo</span>
+                    <span class="text-xs text-indigo-400">➔</span>
+                </div>
+            </div>
+
+            <!-- RH -->
+            <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30">
+                <div>
+                    <div class="text-3xl mb-4">👥</div>
+                    <h4 class="font-bold text-slate-100">Recursos Humanos</h4>
+                    <p class="text-xs text-slate-400 mt-2">Cadastro de colaboradores, apontamento de diárias e controle de saldos.</p>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Acessar Módulo</span>
+                    <span class="text-xs text-indigo-400">➔</span>
+                </div>
+            </div>
+
+            <!-- Suprimentos -->
+            <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all hover:border-indigo-500/30">
+                <div>
+                    <div class="text-3xl mb-4">📦</div>
+                    <h4 class="font-bold text-slate-100">Suprimentos</h4>
+                    <p class="text-xs text-slate-400 mt-2">Gestão de insumos, composições unitárias (CCU) e orçamentos de serviços.</p>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <span class="text-[10px] uppercase font-bold text-indigo-400 tracking-wider">Acessar Módulo</span>
+                    <span class="text-xs text-indigo-400">➔</span>
+                </div>
+            </div>
+
+            <!-- Financeiro -->
+            <div class="p-6 bg-slate-900/40 border border-slate-800/80 rounded-2xl flex flex-col justify-between transition-all {% if is_operacional %}opacity-50 cursor-not-allowed{% else %}hover:border-indigo-500/30{% endif %}">
+                <div>
+                    <div class="text-3xl mb-4">💰</div>
+                    <h4 class="font-bold text-slate-100 flex items-center gap-2">
+                        Financeiro
+                        {% if is_operacional %}<span class="text-[10px] bg-rose-500/10 border border-rose-500/20 text-rose-300 px-2 py-0.5 rounded-full">Bloqueado</span>{% endif %}
+                    </h4>
+                    <p class="text-xs text-slate-400 mt-2">Fluxo de caixa, conciliação de receitas/despesas e relatórios de lucros por obra.</p>
+                </div>
+                <div class="mt-6 flex justify-between items-center">
+                    <span class="text-[10px] uppercase font-bold {% if is_operacional %}text-slate-650{% else %}text-indigo-400{% endif %} tracking-wider">
+                        {% if is_operacional %}Sem Acesso{% else %}Acessar Módulo{% endif %}
+                    </span>
+                    {% if not is_operacional %}<span class="text-xs text-indigo-400">➔</span>{% endif %}
+                </div>
+            </div>
+        </div>
+    </main>
+</div>
+{% endblock %}

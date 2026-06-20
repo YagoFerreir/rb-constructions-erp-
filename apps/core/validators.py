@@ -1,9 +1,8 @@
 from django.core.validators import RegexValidator
 
-# Criamos um validador baseado em Expressão Regular (Regex)
-# Ele exige que o CNPJ siga estritamente o padrão brasileiro: XX.XXX.XXX/XXXX-XX
+# O validador agora exige estritamente 14 números limpos no banco
 cnpj_validator = RegexValidator(
-    regex=r'^\d{2}\.\d{3}\.\d{3}/\d{4}-\d{2}$',
-    message="O CNPJ deve estar no formato XX.XXX.XXX/XXXX-XX.",
+    regex=r'^\d{14}$',
+    message="O CNPJ interno deve conter exatamente 14 dígitos numéricos.",
     code='invalid_cnpj'
 )
